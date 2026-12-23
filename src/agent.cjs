@@ -36,6 +36,11 @@ const DO_RELOAD = argv.includes('--reload');
 const ONCE = argv.includes('--once') ? Number(opt('once', '8')) : 0;
 const LOG_FILE = path.join(__dirname, 'agent.log');
 
+if (typeof WebSocket === 'undefined') {
+  console.error('Node.js 22+ is required (built-in WebSocket is missing in ' + process.version + ').');
+  process.exit(1);
+}
+
 function log(...a) {
   const line = new Date().toISOString().slice(11, 19) + ' ' + a.join(' ');
   console.log(line);
@@ -292,10 +297,14 @@ async function main() {
     await ensureSessions();
     ticks += 1;
 
-    // stylesheet hot reload
+    // stylesheet hot reload (glass.css + optional cssExtraFile)
     try {
       const st = fs.statSync(CSS_FILE);
-      const stamp = String(st.mtimeMs) + ':' + st.size;
+      let stamp = String(st.mtimeMs) + ':' + st.size;
+      if (CSS_EXTRA && fs.existsSync(CSS_EXTRA)) {
+        const stExtra = fs.statSync(CSS_EXTRA);
+        stamp += '|' + String(stExtra.mtimeMs) + ':' + stExtra.size;
+      }
       if (cssStamp && cssStamp !== stamp) await broadcast('css');
       cssStamp = stamp;
     } catch (e) { /* ignore */ }

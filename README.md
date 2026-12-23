@@ -1,8 +1,8 @@
 # ChatGPT 壁纸皮肤
 
-给 **ChatGPT 桌面端**（Windows）加一层动态壁纸 + 半透明玻璃界面的小工具。
+给 **ChatGPT 桌面端**（Windows / macOS）加一层动态壁纸 + 半透明玻璃界面的小工具。
 
-不开源项目本身的任何安装文件——它不改 `ChatGPT.exe`、不改 MSIX 包、不动签名，全部是运行时注入：
+不修改任何应用安装文件——不改 `ChatGPT.exe` / `ChatGPT.app` / `app.asar`、不动签名，全部是运行时注入：
 一个本地媒体服务提供视频，一个注入器通过 CDP 把「视频层 + 玻璃样式」塞进 ChatGPT 的页面。
 
 ![装好之后的样子](docs/screenshot-installed.png)
@@ -19,17 +19,33 @@
 
 ## 环境要求
 
-| 项目 | 要求 |
-| --- | --- |
-| 系统 | Windows 10/11 x64 |
-| ChatGPT | 桌面端（Microsoft Store 版的 `OpenAI.Codex` 包，含 `ChatGPT.exe`） |
-| PowerShell | 5.1（系统自带）即可 |
-| Node.js | 有就用现成的；没有安装器会自动下载便携版到 `runtime\node.exe` |
-| 壁纸 | 你自己的视频文件（MP4 推荐 H.264、分辨率 ≤2560 宽、码率别太夸张） |
+| 项目 | Windows | macOS |
+| --- | --- | --- |
+| 系统 | Windows 10/11 x64 | macOS（Apple Silicon / Intel） |
+| ChatGPT | Microsoft Store 版 `OpenAI.Codex`（含 `ChatGPT.exe`） | Electron 版 `ChatGPT.app`（`com.openai.codex`，含 `app.asar`） |
+| 脚本环境 | PowerShell 5.1（系统自带） | bash / launchd（系统自带） |
+| Node.js | 需要 Node 22+（没有则自动下载便携版） | 需要 Node 22+（自动复用系统 Node 或 `ChatGPT.app` 自带的 Node，没有再自动下载） |
+| 壁纸 | 自备视频文件（MP4 推荐 H.264、分辨率 ≤2560 宽） | 同左 |
 
 > 仓库里**不带任何壁纸素材**：Wallpaper Engine 创意工坊的内容有版权，请自备视频（自己拍的、免费素材站的、或你已购买的）。
 
 ## 安装
+
+### macOS
+
+```bash
+chmod +x install.sh uninstall.sh
+./install.sh                              # 弹 Finder 选择框挑选视频
+# 或直接指定视频路径和压暗程度：
+./install.sh --video ~/Movies/wall.mp4 --scrim 0.25
+```
+
+- 默认安装到 `~/Library/Application Support/ChatGptWallpaperSkin`。
+- 自动注册登录自启与保活的 LaunchAgent：`~/Library/LaunchAgents/com.chatgpt-wallpaper-skin.watchdog.plist`。
+- 诊断：`~/Library/Application\ Support/ChatGptWallpaperSkin/doctor.sh`
+- 卸载：`./uninstall.sh`（加 `--purge` 连安装目录一起删）。
+
+### Windows
 
 1. 下载本仓库（`Code → Download ZIP`），解压到任意目录。
 2. 双击 **`install.cmd`**。

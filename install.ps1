@@ -12,6 +12,7 @@
 # ASCII only (see lib.ps1) - Windows PowerShell 5.1 mangles BOM-less UTF-8.
 param(
   [string]$Video = '',
+  [double]$Scrim = 0.22,
   [string]$InstallDir = '',
   [switch]$NoAutostart,
   [switch]$SkipLaunch
@@ -52,16 +53,26 @@ Say "    aumid       : $aumid"
 
 # ---------------------------------------------------------------- 2. node runtime
 Step 2 'Checking the Node.js runtime (the media server and the injector are Node)'
+function Test-NodeSupported([string]$NodeExe) {
+  if (-not $NodeExe -or -not (Test-Path $NodeExe)) { return $false }
+  try {
+    $v = (& $NodeExe -v 2>$null).Trim().TrimStart('v')
+    $major = [int]($v.Split('.')[0])
+    return ($major -ge 22)
+  } catch { return $false }
+}
+
 function Find-Node {
   $cmd = Get-Command node -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
-  $candidates = @(
+  $candidates = @()
+  if ($cmd) { $candidates += $cmd.Source }
+  $candidates += @(
     (Join-Path $InstallDir 'runtime\node.exe'),
     (Join-Path $env:ProgramFiles 'nodejs\node.exe'),
     (Join-Path ${env:ProgramFiles(x86)} 'nodejs\node.exe'),
     (Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe')
   )
-  foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { return $c } }
+  foreach ($c in $candidates) { if (Test-NodeSupported $c) { return $c } }
   return $null
 }
 
@@ -144,7 +155,7 @@ $config = [ordered]@{
   cdpPort          = 9333
   videoPath        = $Video
   videoObjectFit   = 'cover'
-  scrim            = 0.22
+  scrim            = $Scrim
   cssFile          = 'glass.css'
   cssExtraFile     = ''
   petExe           = ''

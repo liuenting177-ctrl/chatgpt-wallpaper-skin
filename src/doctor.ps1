@@ -11,8 +11,11 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-if ($Root) { $script:Root = $Root }
 . (Join-Path $PSScriptRoot 'lib.ps1')
+if ($Root) {
+  $script:Root = $Root
+  $script:ConfigPath = Join-Path $script:Root 'config.json'
+}
 
 $bad = 0
 function Ok($m) { Write-Host ('  [ok] ' + $m) -ForegroundColor Green }
