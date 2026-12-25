@@ -43,39 +43,43 @@ body {
   background: transparent !important;
 }
 
-/* ---------- tokens: opaque surfaces -> translucent navy ---------- */
+/* ---------- tokens: opaque surfaces -> clear & translucent ---------- */
 :root[data-wesk="1"] {
-  --chat-background-color: rgba(var(--wesk-glass-rgb), 0.3);
-  --color-surface: rgba(var(--wesk-glass-rgb), 0.3);
-  --color-surface-secondary: rgba(var(--wesk-glass-rgb), 0.42);
-  --color-surface-tertiary: rgba(var(--wesk-glass-rgb), 0.5);
-  --color-surface-card: rgba(var(--wesk-glass-rgb), 0.55);
-  --color-surface-elevated: rgba(var(--wesk-glass-rgb), 0.8);
-  --color-surface-elevated-secondary: rgba(var(--wesk-glass-rgb), 0.88);
-  --color-token-main-surface-primary: rgba(var(--wesk-glass-rgb), 0.3);
-  --wb-surface-primary: rgba(var(--wesk-glass-rgb), 0.3);
-  --wb-surface-secondary: rgba(var(--wesk-glass-rgb), 0.42);
-  --color-token-bg-primary: rgba(var(--wesk-glass-rgb), 0.22);
-  --color-token-bg-secondary: rgba(var(--wesk-glass-rgb), 0.4);
-  --color-token-bg-tertiary: rgba(var(--wesk-glass-rgb), 0.5);
-  --color-token-side-bar-background: rgba(7, 12, 20, 0.5);
-  --color-background-primary-surface: rgba(var(--wesk-glass-rgb), 0.3);
-  --color-background-composer-surface: rgba(var(--wesk-glass-rgb), 0.62);
-  --composer-background-color: rgba(var(--wesk-glass-rgb), 0.62);
-  --color-background-user-message: rgba(var(--wesk-accent), 0.14);
-  --user-message-background-color: rgba(var(--wesk-accent), 0.14);
-  --color-background-secondary-soft: rgba(255, 255, 255, 0.06);
+  --chat-background-color: rgba(var(--wesk-glass-rgb), 0.06);
+  --color-surface: rgba(var(--wesk-glass-rgb), 0.06);
+  --color-surface-secondary: rgba(var(--wesk-glass-rgb), 0.16);
+  --color-surface-tertiary: rgba(var(--wesk-glass-rgb), 0.24);
+  --color-surface-card: rgba(var(--wesk-glass-rgb), 0.28);
+  --color-surface-elevated: rgba(var(--wesk-glass-rgb), 0.68);
+  --color-surface-elevated-secondary: rgba(var(--wesk-glass-rgb), 0.78);
+  --color-token-main-surface-primary: rgba(var(--wesk-glass-rgb), 0.06);
+  --wb-surface-primary: rgba(var(--wesk-glass-rgb), 0.06);
+  --wb-surface-secondary: rgba(var(--wesk-glass-rgb), 0.16);
+  --color-token-bg-primary: rgba(var(--wesk-glass-rgb), 0.05);
+  --color-token-bg-secondary: rgba(var(--wesk-glass-rgb), 0.16);
+  --color-token-bg-tertiary: rgba(var(--wesk-glass-rgb), 0.24);
+  --color-token-side-bar-background: rgba(7, 12, 20, 0.22);
+  --color-background-primary-surface: rgba(var(--wesk-glass-rgb), 0.06);
+  --color-background-composer-surface: rgba(var(--wesk-glass-rgb), 0.38);
+  --composer-background-color: rgba(var(--wesk-glass-rgb), 0.38);
+  --color-background-user-message: rgba(var(--wesk-accent), 0.16);
+  --user-message-background-color: rgba(var(--wesk-accent), 0.16);
+  --color-background-secondary-soft: rgba(255, 255, 255, 0.07);
   --smoothing-background-color: transparent;
-  --color-background-application-menu: rgba(10, 16, 26, 0.92);
-  --app-color-background-application-menu: rgba(10, 16, 26, 0.92);
-  --color-token-dropdown-background: rgba(10, 16, 26, 0.94);
-  --color-token-list-hover-background: rgba(255, 255, 255, 0.07);
+  --color-background-application-menu: rgba(10, 16, 26, 0.88);
+  --app-color-background-application-menu: rgba(10, 16, 26, 0.88);
+  --color-token-dropdown-background: rgba(10, 16, 26, 0.9);
+  --color-token-list-hover-background: rgba(255, 255, 255, 0.09);
 }
 
-/* the app shell paints its own canvas in a few places */
+/* the app shell paints its own canvas in a few places (including macOS window backdrop) */
 #root,
-#root > * {
-  background-color: transparent;
+#root > *,
+.macos-window-backdrop,
+.shell-debug-panel-margins {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* outermost <main> only wraps the shell: keep it clear so the rail/sidebar
@@ -89,25 +93,33 @@ body {
    the artwork is still recognisable. The two <main> elements are siblings (not
    nested), so match the content one by its stable class prefix. */
 main[class*="MainContentSurface"] {
-  background-color: rgba(9, 14, 24, 0.07) !important;
+  background-color: rgba(9, 14, 24, 0.04) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   outline: none !important;
 }
 
 /* ---------- glass ---------- */
-/* left rail + sidebar get a frosted pane so the session list stays readable */
-#root nav,
+/* left rail + sidebar get a single light frosted pane (avoid double-blurring nested nav) */
 #root aside {
-  backdrop-filter: blur(18px) saturate(120%);
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  background-color: rgba(7, 12, 20, 0.22) !important;
+  backdrop-filter: blur(8px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
+}
+#root aside nav {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#root nav:not(aside nav) {
+  backdrop-filter: blur(8px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
 }
 
-/* composer keeps a stronger pane: it is where you type */
+/* composer keeps a clean translucent pane: it is where you type */
 #root form,
 #root [data-testid="composer"] {
-  backdrop-filter: blur(16px) saturate(115%);
-  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   border-radius: 16px;
 }
 
